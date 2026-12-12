@@ -62,8 +62,6 @@ app.on("browser-window-created", (_event, window) => {
       throw new Error("Timed out: " + code);
     }
     async function key(keyCode, modifiers = []) {
-      window.focus();
-      // The window can be active before the renderer receives focus.
       await waitFor(`document.hasFocus()`);
       const code = keyCode.startsWith("Arrow") ? keyCode.slice(5) : keyCode;
       window.webContents.sendInputEvent({ type: "keyDown", keyCode: code, modifiers });
@@ -84,6 +82,9 @@ app.on("browser-window-created", (_event, window) => {
     try {
       await waitFor(`document.querySelector('.stats-grid') && !document.querySelector('.scan-progress')`);
       await waitFor(`document.querySelector('.brand-mark')?.naturalWidth > 0`);
+      // Keep Tab and arrow keys working if another app has the foreground.
+      window.webContents.debugger.attach();
+      await window.webContents.debugger.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true });
       window.webContents.setZoomFactor(0.75);
       await waitFor(`innerWidth >= 1200`);
       const probe = "cinder-smoke-console-probe";
