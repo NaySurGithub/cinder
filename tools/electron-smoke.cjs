@@ -61,8 +61,10 @@ app.on("browser-window-created", (_event, window) => {
       }
       throw new Error("Timed out: " + code);
     }
-    function key(keyCode, modifiers = []) {
+    async function key(keyCode, modifiers = []) {
       window.focus();
+      // The window can be active before the renderer receives focus.
+      await waitFor(`document.hasFocus()`);
       const code = keyCode.startsWith("Arrow") ? keyCode.slice(5) : keyCode;
       window.webContents.sendInputEvent({ type: "keyDown", keyCode: code, modifiers });
       window.webContents.sendInputEvent({ type: "keyUp", keyCode: code, modifiers });
@@ -225,11 +227,11 @@ app.on("browser-window-created", (_event, window) => {
       await capture("models-menu.png");
       await window.webContents.insertText("no-such-model");
       await waitFor(`document.querySelector('.choice-empty')?.textContent === 'No matches'`);
-      key("Escape");
+      await key("Escape");
       await waitFor(`!document.querySelector('.choice-popup')`);
       assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), "Models");
       await openChoice("Models");
-      key("Tab");
+      await key("Tab");
       await waitFor(`!document.querySelector('.choice-popup')`);
       assert.equal(
         await evaluate(`document.activeElement.getAttribute('aria-label')`),
@@ -244,7 +246,7 @@ app.on("browser-window-created", (_event, window) => {
         assert.ok(virtualRows < 40, `10,000 projects must not create 10,000 DOM rows (${virtualRows})`);
         await capture("projects-large.png");
         for (let step = 0; step < 25; step++) {
-          key("ArrowDown");
+          await key("ArrowDown");
           await evaluate(`new Promise(resolve => requestAnimationFrame(resolve))`);
         }
         await waitFor(
@@ -256,12 +258,12 @@ app.on("browser-window-created", (_event, window) => {
         await waitFor(
           `(() => { const row = document.querySelector('.choice-option:last-child'); return row?.getAttribute('aria-posinset') === row?.getAttribute('aria-setsize'); })()`
         );
-        key("Escape");
+        await key("Escape");
         await waitFor(`!document.querySelector('.choice-popup')`);
         await openChoice("Projects", "stress-project-09999");
         await waitFor(`document.querySelectorAll('.choice-option').length === 1`);
-        key("ArrowDown");
-        key("Enter");
+        await key("ArrowDown");
+        await key("Enter");
         await waitFor(
           `!document.querySelector('.choice-popup') && document.querySelector('[aria-label="Projects"]').textContent.includes('stress-project-09999')`
         );
@@ -296,8 +298,8 @@ app.on("browser-window-created", (_event, window) => {
           await capture("calls-menu.png");
           await window.webContents.insertText("claude");
           await waitFor(`document.querySelectorAll('.choice-option').length === 1`);
-          key("ArrowDown");
-          key("Enter");
+          await key("ArrowDown");
+          await key("Enter");
           await waitFor(
             `!document.querySelector('.choice-popup') && document.querySelector('.stats-grid .stat strong').textContent === '${claudeCalls}'`
           );
@@ -432,7 +434,7 @@ app.on("browser-window-created", (_event, window) => {
           await waitFor(
             `document.querySelector('dialog .primary')?.textContent === 'Applying reset…' && document.querySelector('[aria-label="Close dialog"]').disabled`
           );
-          key("Escape");
+          await key("Escape");
           assert.equal(await evaluate(`document.querySelector('dialog')?.open`), true);
           await waitFor(`document.querySelector('[role="alert"]')?.textContent.includes('Synthetic interruption')`);
           await evaluate(
@@ -456,7 +458,7 @@ app.on("browser-window-created", (_event, window) => {
           const beforeSignout = quota;
           delayedQuota = true;
           quota = { ...quota, accounts: quota.accounts.filter((item) => item.id !== "c".repeat(24)) };
-          key("R", [process.platform === "darwin" ? "meta" : "control"]);
+          await key("R", [process.platform === "darwin" ? "meta" : "control"]);
           await waitFor(
             `document.querySelector('dialog .primary')?.textContent === 'Checking account…' && !document.querySelector('[aria-label="Close dialog"]').disabled`
           );
@@ -499,7 +501,7 @@ app.on("browser-window-created", (_event, window) => {
       assert.equal(priceInputs, 5);
       for (let index = 0; index < priceInputs; index++) {
         await evaluate(`document.querySelectorAll('.pricing-editor input[type="number"]')[${index}].focus()`);
-        key("A", [process.platform === "darwin" ? "meta" : "control"]);
+        await key("A", [process.platform === "darwin" ? "meta" : "control"]);
         await window.webContents.insertText("0");
       }
       await evaluate(`document.querySelector('.pricing-editor [type="submit"]').click()`);
@@ -522,7 +524,7 @@ app.on("browser-window-created", (_event, window) => {
       );
       await waitFor(`document.querySelector('dialog').innerText.includes('Appearance')`);
       await openChoice("Pricing tool");
-      key("Escape");
+      await key("Escape");
       await waitFor(`!document.querySelector('.choice-popup')`);
       assert.equal(
         await evaluate(`document.querySelector('dialog').open`),
@@ -562,19 +564,19 @@ app.on("browser-window-created", (_event, window) => {
       await waitFor(`document.querySelector('dialog').innerText.includes('Commands')`);
       await window.webContents.insertText("  theme  ");
       await waitFor(`document.querySelectorAll('.command-list button').length === 1`);
-      key("ArrowUp");
+      await key("ArrowUp");
       await waitFor(`document.activeElement.matches('.command-list button')`);
       assert.equal(await evaluate(`document.activeElement.textContent.trim()`), "Change theme");
       await evaluate(`document.activeElement.click()`);
       await waitFor(`document.querySelector('.modal-heading h2')?.textContent === 'Appearance'`);
       assert.equal(await evaluate(`document.activeElement.tagName`), "BUTTON");
       await evaluate(`document.querySelector('[aria-label="Close dialog"]').click()`);
-      key("A", [process.platform === "darwin" ? "meta" : "control", "alt"]);
+      await key("A", [process.platform === "darwin" ? "meta" : "control", "alt"]);
       await waitFor(`document.querySelector('.modal-heading h2')?.textContent === 'Appearance'`);
-      key("K", [process.platform === "darwin" ? "meta" : "control"]);
+      await key("K", [process.platform === "darwin" ? "meta" : "control"]);
       assert.equal(await evaluate(`document.querySelectorAll('dialog[open]').length`), 1);
       assert.equal(await evaluate(`document.querySelector('.modal-heading h2').textContent`), "Appearance");
-      key("Escape");
+      await key("Escape");
       await waitFor(`!document.querySelector('dialog')`);
       window.setSize(940, 600);
       window.webContents.setZoomFactor(1);
@@ -596,7 +598,7 @@ app.on("browser-window-created", (_event, window) => {
         "A menu must remain inside the minimum-size window"
       );
       await capture("minimum-menu.png");
-      key("Escape");
+      await key("Escape");
       await waitFor(`!document.querySelector('.choice-popup')`);
       for (let index = 0; index < 9; index++) {
         await evaluate(`document.querySelectorAll('.sidebar nav button')[${index}].click()`);
