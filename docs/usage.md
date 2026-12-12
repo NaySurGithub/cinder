@@ -18,7 +18,7 @@ Calls use all history, with a 90-day trend. Badges and streaks also use all hist
 
 ## Sessions
 
-Search by project, session ID, tool or model. Sort sessions by cost, tokens, requests, project or recent activity. The detail shows usage records and input volume per minute.
+Search by project, session ID, tool or model. If a session spans several projects or models, searching for any of them finds it. Sort by cost, tokens, requests, project or recent activity. Open a session to see its records and input volume per minute.
 
 ![Session detail](sessions.png)
 
@@ -26,7 +26,16 @@ Records with the same source, provider, model, speed, project, session and minut
 
 ## Costs and pricing
 
-Costs are in USD. Provider-reported costs take precedence, including zero. Otherwise Cinder estimates costs from its bundled price catalog. Unknown prices are marked **Unpriced**, or prefixed with **≥** when part of the cost is known. Estimates do not represent your subscription invoice.
+Costs are in USD. Cinder uses the amount reported by the provider, including a reported zero. Otherwise it estimates costs from the price catalog. Estimates can differ from your subscription invoice.
+
+| Display    | Meaning                                                                          |
+| ---------- | -------------------------------------------------------------------------------- |
+| `$0.00`    | The known cost is zero.                                                          |
+| `Unpriced` | A rate is missing and no positive cost is known.                                 |
+| `≥$1.23`   | At least $1.23 is accounted for. The missing portion is excluded.                |
+| `>$0.00`   | The known portion is positive but smaller than $0.0001. Other rates are missing. |
+
+Chart labels and the cost per million tokens use the same markers. Cinder rounds partial totals down so the displayed minimum never exceeds the known amount.
 
 Open **Settings > Model pricing**, or **Edit model pricing** in a model detail. Enter prices per million tokens, leave fields blank to inherit the catalog, or enter `0` for a free rate. A catalog alias changes the price lookup without renaming the recorded model. Rules can apply to one tool or all tools.
 

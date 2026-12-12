@@ -5,7 +5,7 @@
   "private": true,
   "author": "Cinder",
   "license": "MIT",
-  "description": "Desktop usage analytics for coding tools.",
+  "description": "Track token usage and estimated costs across coding tools on your desktop.",
   "homepage": "https://github.com/mydd7/cinder",
   "bugs": {
     "url": "https://github.com/mydd7/cinder/issues"

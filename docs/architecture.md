@@ -1,6 +1,17 @@
-# Architecture
+# How Cinder works
 
-Cinder runs Electron with a React renderer. Four utility-process pools handle local usage, tool calls, quotas and Cursor billing. Workers start on demand. The packaged app runs without a local HTTP server.
+The desktop app runs in Electron. React renders the interface. Four worker pools handle usage, tool calls, account limits and Cursor billing. Each starts when it has work to do. The packaged app needs no local HTTP server.
+
+## From a log file to a chart
+
+1. [Source paths](../main/source-paths.js) locate each tool's history. [Readers](../main/sources) turn different file formats into usage records.
+2. The [collector](../main/normalize.js) removes duplicates and applies [pricing rules](../main/pricing.js). It groups compatible records by minute and keeps the original request count.
+3. The [scan service](../main/scan-service.js) saves the last complete result. The UI can show a partial scan with warnings without replacing that saved copy.
+4. The [renderer](../src/lib/aggregate.ts) filters the records and groups them by local day or hour. The [chart](../src/components/charts/UsageChart.tsx) uses those same totals for its labels.
+
+The [repeated-hour test](../test/aggregate.test.mts) shows why local time matters. Two records an hour apart can both land in the 02:00 bar when the clocks go back.
+
+## Code map
 
 | Location                                     | Responsibility                                             |
 | -------------------------------------------- | ---------------------------------------------------------- |
@@ -15,19 +26,17 @@ Cinder runs Electron with a React renderer. Four utility-process pools handle lo
 | `src/styles/`                                | Styles grouped by responsibility                           |
 | `test/`, `tools/`                            | Fixtures, checks, diagnostics and packaging                |
 
-## Scans
-
-Readers emit usage metadata, then normalization deduplicates it, applies prices and groups compatible records by minute. Request counts survive grouping. The renderer builds daily and hourly summaries from those records.
+## Refresh and cancellation
 
 File caches hold raw usage records so price changes can recalculate cached history. Signatures include file size, modification time and relevant companion files. Files that change during a read are parsed again on the next scan.
 
-Repeated requests share a pending scan. Cancellation settles its jobs and retires the worker; late results cannot replace a newer process. Partial scans keep their warnings and leave the previous complete snapshot on disk. Snapshot writes use a temporary file and atomic rename.
+Repeated requests share a pending scan. Cancelling it retires the worker and settles its pending jobs. Late results cannot replace a newer process. Cinder writes snapshots to a temporary file and renames it once the write completes.
 
 Long lists initially render five rows. Choice menus above 200 items are virtualized. Session grouping and provider summaries are memoized by their input data.
 
 ## Storage
 
-Electron's `userData` directory holds these files:
+Electron stores the following files in its `userData` directory.
 
 | File                                  | Contents                              |
 | ------------------------------------- | ------------------------------------- |

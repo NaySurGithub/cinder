@@ -13,7 +13,7 @@ The workflow checks that the version, tag and release notes agree. Windows build
 
 The macOS checks mount the DMG, copy its app, verify the signature and architecture, then launch that copy. The Windows check launches the unpacked executable. Both check a fixture scan, worker processes and navigation.
 
-After both builds pass, a publish job downloads their artifacts, checks the filenames and creates `SHA256SUMS.txt`. It uploads everything to a draft, then publishes the release. The tag points to the exact source commit used by the workflow.
+Once the builds pass, the publish job checks the filenames and creates `SHA256SUMS.txt`. It uploads the installers and checksums to a draft, then publishes the release. The tag points to the source commit used by the workflow.
 
 ## Retry
 

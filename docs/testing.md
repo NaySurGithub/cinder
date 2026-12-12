@@ -7,7 +7,9 @@ npm run smoke:large
 npm audit
 ```
 
-`verify` runs Prettier, Knip, unit/integration tests, TypeScript and a production renderer build. Tests cover all 19 source fixtures, token accounting, deduplication, pricing, snapshots, worker failures and quota handling.
+`verify` runs Prettier, Knip, unit and integration tests, TypeScript and a production renderer build. Tests cover all 19 source fixtures, token accounting, deduplication, pricing, snapshots, worker failures and quota handling.
+
+For a quick check of the numbers, run `node --test test/aggregate.test.mts test/pricing-rules.test.js`. The [aggregation tests](../test/aggregate.test.mts) cover time ranges, filters and partial costs. The [pricing tests](../test/pricing-rules.test.js) check catalog rates, overrides and reported costs.
 
 `smoke` opens Electron with synthetic history and isolated app data. It checks all nine views, filters, charts, exports, themes, keyboard interaction, resets and startup recovery. It also checks the minimum window size. Quota and reset responses are mocked; no real credit is consumed.
 
