@@ -5,7 +5,7 @@
   "private": true,
   "author": "Cinder",
   "license": "MIT",
-  "description": "Track token usage and estimated costs across coding tools on your desktop.",
+  "description": "Track token usage and estimated costs across 19 coding tools on Windows and macOS",
   "homepage": "https://github.com/mydd7/cinder",
   "bugs": {
     "url": "https://github.com/mydd7/cinder/issues"
