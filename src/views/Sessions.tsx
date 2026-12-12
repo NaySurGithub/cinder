@@ -32,6 +32,8 @@ export function Sessions({ entries }: { entries: Entry[] }) {
     return [...groups].map(([key, records]) => {
       records.sort((a, b) => a.t - b.t);
       const totals = totalsOf(records);
+      const projects = new Set(records.map((record) => record.project));
+      const models = new Set(records.map((record) => record.model));
       return {
         key,
         records,
@@ -39,8 +41,7 @@ export function Sessions({ entries }: { entries: Entry[] }) {
         first: records[0],
         last: records[records.length - 1],
         hasCost: totals.tokens > 0 || totals.cost > 0 || records.some((entry) => entry.costOrigin === "reported"),
-        search:
-          `${records[0].project} ${records[0].session} ${sourceLabel(records[0].source)} ${[...new Set(records.map((record) => record.model))].join(" ")}`.toLowerCase()
+        search: [records[0].session, sourceLabel(records[0].source), ...projects, ...models].join(" ").toLowerCase()
       };
     });
   }, [entries]);
@@ -83,9 +84,7 @@ export function Sessions({ entries }: { entries: Entry[] }) {
               aria-label="Search sessions"
               placeholder="Search sessions..."
               value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
+              onChange={(event) => setQuery(event.target.value)}
             />
             {query && (
               <button aria-label="Clear session search" onClick={() => setQuery("")}>
@@ -107,9 +106,7 @@ export function Sessions({ entries }: { entries: Entry[] }) {
                     key={session.key}
                     className={`session-item ${session.key === active?.key ? "active" : ""}`}
                     aria-current={session.key === active?.key ? "true" : undefined}
-                    onClick={() => {
-                      setSelected(session.key);
-                    }}
+                    onClick={() => setSelected(session.key)}
                   >
                     <strong>
                       <span title={session.first.project}>{session.first.project}</span>

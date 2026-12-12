@@ -1,25 +1,38 @@
 const number = new Intl.NumberFormat("en-US");
 const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
-const formatMoney = (value: number) =>
-  value > 0 && value < 0.01
-    ? value < 0.0001
-      ? "<$0.0001"
-      : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(value)
-    : money.format(value || 0);
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+function currency(maximumFractionDigits: number, roundingMode: "floor" | "halfExpand" = "halfExpand") {
+  const options = { style: "currency", currency: "USD", maximumFractionDigits, roundingMode } as const;
+  return new Intl.NumberFormat("en-US", options);
+}
+const money = currency(2);
+const smallMoney = currency(4);
+const minimum = currency(2, "floor");
+const smallMinimum = currency(4, "floor");
+
+function formatMoney(value: number) {
+  if (value > 0 && value < 0.0001) return "<$0.0001";
+  return (value > 0 && value < 0.01 ? smallMoney : money).format(value || 0);
+}
+
+function formatCost({ cost, unpriced }: { cost: number; unpriced?: number }) {
+  if (!unpriced) return formatMoney(cost);
+  if (!cost) return "Unpriced";
+  if (cost < 0.0001) return ">$0.00";
+  return `≥${(cost < 0.01 ? smallMinimum : minimum).format(cost)}`;
+}
+
 export const fmt = {
   plan: (value: string) =>
     value
       .replace(/[_-]+/g, " ")
       .replace(/\b(?:api|ai)\b/gi, (word) => word.toUpperCase())
       .replace(/\b[a-z]/g, (letter) => letter.toUpperCase()),
-  cost: (value: { cost: number; unpriced?: number }) =>
-    value.unpriced ? (value.cost > 0 ? `≥${formatMoney(value.cost)}` : "Unpriced") : formatMoney(value.cost),
+  cost: formatCost,
   int: (value: number) => number.format(Math.round(value || 0)),
   compact: (value: number) => short.format(value || 0),
   usd: formatMoney,
-  pct: (value: number) =>
-    new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format(value || 0),
+  pct: (value: number) => percent.format(value || 0),
   dayKey(value: Date | string | number) {
     const date = new Date(value);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

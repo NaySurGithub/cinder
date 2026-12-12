@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { blank, summarize, daySeries, hourSeries, queryUsage, streaks } from "../src/lib/aggregate.ts";
 import { summarizeCalls } from "../src/lib/call-summary.ts";
+import { fmt } from "../src/lib/format.ts";
 import type { Entry } from "../src/lib/types.ts";
 const entry = (time: string, source = "claude"): Entry => ({
   ts: time,
@@ -23,12 +24,33 @@ const entry = (time: string, source = "claude"): Entry => ({
   costCacheWrite: 0.1,
   n: 3
 });
+test("partial costs never round a lower bound up or combine conflicting comparison signs", () => {
+  assert.equal(fmt.cost({ cost: 0 }), "$0.00");
+  assert.equal(fmt.cost({ cost: 0, unpriced: 2 }), "Unpriced");
+  assert.equal(fmt.cost({ cost: 0.00001 }), "<$0.0001");
+  assert.equal(fmt.cost({ cost: 0.00001, unpriced: 1 }), ">$0.00");
+  assert.equal(fmt.cost({ cost: 0.00259, unpriced: 1 }), "≥$0.0025");
+  assert.equal(fmt.cost({ cost: 1.239, unpriced: 1 }), "≥$1.23");
+  assert.equal(fmt.cost({ cost: 1.239 }), "$1.24");
+});
+
 test("sessions with identical ids from two tools stay distinct", () => {
   const result = summarize([entry("2026-01-01", "claude"), entry("2026-01-01", "codex")]);
   assert.equal(result.sessions, 2);
   assert.equal(result.count, 6);
   assert.equal(result.totals.tokens, 340);
 });
+test("all-time charts start at the earliest date even if the input is out of order", () => {
+  const map = new Map(["2026-01-02", "2025-12-31"].map((day) => [day, blank()]));
+  const end = new Date("2026-01-02T12:00:00");
+  assert.deepEqual(
+    daySeries(map, 0, end).map((point) => point.key),
+    ["2025-12-31", "2026-01-01", "2026-01-02"]
+  );
+  assert.equal(daySeries(map, 1, end).length, 1);
+  assert.equal(daySeries(new Map(), 0, end).length, 1);
+});
+
 test("calendar day series crosses daylight-saving changes without duplicates", () => {
   const previous = process.env.TZ;
   process.env.TZ = "Europe/Paris";

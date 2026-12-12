@@ -164,8 +164,8 @@ class Collector {
     const missingRate =
       !rate.known ||
       (entry.cacheRead > 0 && !rate.cacheReadKnown) ||
-      (entry.cacheWrite > 0 && !rate.cacheWriteKnown) ||
-      (entry.cacheWrite1h > 0 && !rate.cacheWrite1hKnown);
+      (entry.cacheWrite > entry.cacheWrite1h && !rate.cacheWriteKnown) ||
+      (entry.cacheWrite > 0 && entry.cacheWrite1h > 0 && !rate.cacheWrite1hKnown);
     entry.costInput = parts.input;
     entry.costOutput = parts.output;
     entry.costCacheWrite = parts.cacheWrite;

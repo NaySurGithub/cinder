@@ -45,6 +45,12 @@ module.exports = function addSmokeHistory(root, large = false) {
     sessionId: "session-1",
     message: { id: "previous-model", model: "gpt-5", usage: { input_tokens: 1, output_tokens: 1 } }
   });
+  records.push({
+    timestamp: new Date(earlier.getTime() + 120000).toISOString(),
+    cwd: "/work/second-project",
+    sessionId: "session-1",
+    message: { id: "missing-price", model: "fixture-no-rate", usage: { input_tokens: 120, output_tokens: 30 } }
+  });
   for (let hour = 0; hour <= new Date().getHours(); hour += 3) {
     const date = new Date();
     date.setHours(hour, 0, 0, 0);

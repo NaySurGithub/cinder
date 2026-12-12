@@ -47,7 +47,7 @@ export function Overview({ sum, period, onModel }: { sum: Summary; period: numbe
           {!!total.unpriced && (
             <p
               className="price-quality"
-              title="Requests without a known price contribute tokens, but cannot be included in cost."
+              title="Token counts include these requests. Costs include only the rates Cinder knows."
             >
               {fmt.int(total.unpriced)} unpriced {total.unpriced === 1 ? "request" : "requests"}
             </p>
@@ -129,7 +129,7 @@ export function Overview({ sum, period, onModel }: { sum: Summary; period: numbe
             ))}
           </div>
         </Panel>
-        <Panel title="Cost by token type" hint="USD">
+        <Panel title={total.unpriced ? "Known costs by token type" : "Cost by token type"} hint="USD">
           <div className="token-composition">
             {costParts.map(([label, cost]) => (
               <div key={label}>

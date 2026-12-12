@@ -9,6 +9,22 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const catalog = { flat: { base: { in: 2, out: 5, cr: 1 } } };
+test("only the cache write tiers used by the request need a price", () => {
+  const prices = createPricing({ flat: { base: { in: 2, out: 5, cw1h: 4 } } });
+  const collector = new Collector(prices);
+  const record = { ts: "2026-11-11", model: "base", source: "test", cacheWrite: 1000000 };
+  collector.add({ ...record, session: "long", cacheWrite1h: 1000000 });
+  collector.add({ ...record, session: "mixed", cacheWrite1h: 500000 });
+  collector.add({ ...record, session: "short" });
+  const [long, mixed, short] = collector.result().entries;
+  assert.equal(long.cost, 4);
+  assert.equal(long.unpriced, 0);
+  assert.equal(long.costOrigin, "estimated");
+  assert.equal(mixed.cost, 2);
+  assert.equal(mixed.unpriced, 1);
+  assert.equal(short.unpriced, 1);
+});
+
 test("custom prices distinguish blank inheritance from explicit zero and do not change the catalog", () => {
   const prices = createPricing(catalog, [{ model: "alias", target: "base", input: 0 }]);
   assert.equal(prices.priceFor("alias").in, 0);

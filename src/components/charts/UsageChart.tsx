@@ -22,7 +22,8 @@ export function UsageChart({
   const plotWidth = width - left - right,
     plotHeight = height - top - bottom;
   const max = points.reduce((maximum, point) => Math.max(maximum, point[metric]), 0) || 1;
-  const format = metric === "cost" ? fmt.usd : fmt.compact;
+  const formatTick = metric === "cost" ? fmt.usd : fmt.compact;
+  const formatPoint = (point: DayPoint) => (metric === "cost" ? fmt.cost(point) : fmt.compact(point[metric]));
   const step = plotWidth / Math.max(1, points.length);
   const active = hover === null ? null : points[hover];
   const label = (key: string) => (interval === "hour" ? key : fmt.dayLabel(key));
@@ -62,7 +63,7 @@ export function UsageChart({
               stroke="var(--border)"
             />
             <text x={left - 10} y={top + plotHeight * (1 - fraction) + 4} textAnchor="end">
-              {format(max * fraction)}
+              {formatTick(max * fraction)}
             </text>
           </g>
         ))}
@@ -80,7 +81,7 @@ export function UsageChart({
               opacity={hover === null || hover === index ? 1 : 0.45}
             >
               <title>
-                {label(point.key)}: {format(point[metric])}
+                {label(point.key)}: {formatPoint(point)}
               </title>
             </rect>
           );
@@ -102,7 +103,7 @@ export function UsageChart({
         {active ? (
           <>
             <span>{label(active.key)}</span>
-            <strong>{format(active[metric])}</strong>
+            <strong>{formatPoint(active)}</strong>
           </>
         ) : (
           "\u00a0"

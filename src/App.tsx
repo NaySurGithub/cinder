@@ -345,7 +345,10 @@ export function App() {
                   label="Cost / 1M tokens"
                   value={
                     modelSummary.totals.tokens
-                      ? fmt.usd((modelSummary.totals.cost / modelSummary.totals.tokens) * 1e6)
+                      ? fmt.cost({
+                          cost: (modelSummary.totals.cost / modelSummary.totals.tokens) * 1e6,
+                          unpriced: modelSummary.totals.unpriced
+                        })
                       : "Unavailable"
                   }
                 />
@@ -356,6 +359,9 @@ export function App() {
                   value={fmt.usd(modelSummary.costBy.cacheRead + modelSummary.costBy.cacheWrite)}
                 />
               </div>
+              {!!modelSummary.totals.unpriced && (
+                <p className="note">Some rates are missing. The breakdown only includes known costs.</p>
+              )}
               <details className="model-pricing-details">
                 <summary>Edit model pricing</summary>
                 <Panel title="Price and inclusion">

@@ -199,6 +199,27 @@ app.on("browser-window-created", (_event, window) => {
         `document.querySelector('[aria-label="Close dialog"]').click(); document.querySelector('.filterbar [aria-label="All time"]').click()`
       );
       await waitFor(`document.querySelector('.usage-chart svg')?.getAttribute('aria-label') === 'Daily cost chart'`);
+      await pickChoice("Models", "fixture-no-rate", "fixture-no-rate");
+      await waitFor(`document.querySelector('.total-value')?.textContent === 'Unpriced'`);
+      assert.equal(
+        await evaluate(
+          `Array.from(document.querySelectorAll('.usage-chart rect title')).some(el => el.textContent.includes('Unpriced'))`
+        ),
+        true,
+        "chart labels distinguish missing prices from a zero cost"
+      );
+      await evaluate(`document.querySelector('.model-row').click()`);
+      await waitFor(`document.querySelector('dialog[open] .stat')`);
+      assert.equal(
+        await evaluate(
+          `Array.from(document.querySelectorAll('dialog .stat')).find(el => el.querySelector('span').textContent === 'Cost / 1M tokens').querySelector('strong').textContent`
+        ),
+        "Unpriced"
+      );
+      await evaluate(`document.querySelector('[aria-label="Close dialog"]').click()`);
+      await waitFor(`!document.querySelector('dialog[open]')`);
+      await evaluate(`document.querySelector('[aria-label="Clear usage filters"]').click()`);
+      await waitFor(`!document.querySelector('[aria-label="Clear usage filters"]')`);
       assert.equal(await evaluate(`document.querySelectorAll('select').length`), 0);
       await openChoice("Models");
       await capture("models-menu.png");
@@ -307,6 +328,11 @@ app.on("browser-window-created", (_event, window) => {
         );
         if (name === "sessions") {
           assert.ok(await evaluate(`document.querySelectorAll('.session-item').length <= 5`));
+          await evaluate(`document.querySelector('[aria-label="Search sessions"]').focus()`);
+          await window.webContents.insertText("second-project");
+          await waitFor(`document.querySelector('.session-item code')?.textContent === 'session-1'`);
+          await evaluate(`document.querySelector('[aria-label="Clear session search"]').click()`);
+          await waitFor(`!document.querySelector('[aria-label="Clear session search"]')`);
           await evaluate(`document.querySelector('[aria-label="Search sessions"]').focus()`);
           await window.webContents.insertText("gpt-5");
           await waitFor(

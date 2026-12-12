@@ -117,7 +117,10 @@ export function summarize(entries: Entry[]): Summary {
 export function daySeries(byDay: Map<string, Totals>, days: number, now = new Date()): DayPoint[] {
   const end = new Date(now);
   end.setHours(0, 0, 0, 0);
-  const earliest = [...byDay.keys()].sort()[0];
+  let earliest = "";
+  if (!days) {
+    for (const key of byDay.keys()) if (!earliest || key < earliest) earliest = key;
+  }
   const start = days ? shiftDay(end, 1 - days) : earliest ? new Date(earliest + "T00:00:00") : end;
   const result: DayPoint[] = [];
   for (let date = new Date(start); date <= end; date = shiftDay(date, 1)) {
